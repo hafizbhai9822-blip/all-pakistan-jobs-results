@@ -1,0 +1,404 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | All Pakistan Jobs & Results</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f2f5fa;color:#1d2b40}
+header{background:#092b55;color:white;padding:20px 5%;display:flex;justify-content:space-between;align-items:center}
+header h2{margin:0;font-size:19px}
+button{border:0;border-radius:6px;padding:11px 16px;cursor:pointer;font-weight:bold}
+.primary{background:#079c70;color:white}
+.danger{background:#dc3545;color:white}
+.secondary{background:#e7edf5;color:#24364d}
+.container{max-width:1100px;margin:30px auto;padding:0 15px}
+.panel{background:white;border-radius:10px;padding:25px;margin-bottom:22px;box-shadow:0 2px 12px #00000008}
+.login{max-width:430px;margin:75px auto}
+h2{margin-top:0}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 15px;border:1px solid #dce2ea;border-radius:6px;font-size:14px}
+textarea{min-height:90px;resize:vertical}
+label{font-size:13px;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.item{border:1px solid #e5eaf0;border-radius:8px;padding:16px;margin:12px 0}
+.item h3{margin:0 0 9px}
+.item p{font-size:13px;color:#68788c}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+#dashboard{display:none}
+#message{font-size:14px;margin:12px 0;color:#07875f}
+.small{font-size:12px;color:#718096}
+@media(max-width:600px){.grid{grid-template-columns:1fr}header{gap:10px;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+
+<header>
+<h2>ALL PAKISTAN JOBS & RESULTS</h2>
+<button class="danger" id="logout" style="display:none" onclick="logout()">Logout</button>
+</header>
+
+<div class="container">
+
+<div class="panel login" id="loginBox">
+<h2>Admin Login</h2>
+<p class="small">Login to manage jobs and educational results.</p>
+<form id="loginForm">
+<label>Email Address</label>
+<input type="email" id="email" required placeholder="Admin email">
+<label>Password</label>
+<input type="password" id="password" required placeholder="Admin password">
+<button class="primary" type="submit" style="width:100%">Login</button>
+</form>
+<div id="message"></div>
+</div>
+
+<div id="dashboard">
+
+<div class="panel">
+<h2>Admin Dashboard</h2>
+<p>Manage all jobs and educational results.</p>
+<p id="adminEmail" class="small"></p>
+</div>
+
+<div class="panel">
+<h2 id="jobHeading">Add New Job</h2>
+<form id="jobForm">
+<input type="hidden" id="jobId">
+
+<div class="grid">
+<div>
+<label>Job Title *</label>
+<input id="jobTitle" required placeholder="e.g. Police Constable">
+</div>
+<div>
+<label>Company / Department</label>
+<input id="company" placeholder="Department name">
+</div>
+<div>
+<label>Job Type *</label>
+<select id="jobType" required>
+<option value="government">Government</option>
+<option value="private">Private</option>
+</select>
+</div>
+<div>
+<label>City</label>
+<input id="city" placeholder="e.g. Lahore">
+</div>
+<div>
+<label>Province</label>
+<select id="province">
+<option value="">Select Province</option>
+<option>Punjab</option>
+<option>Sindh</option>
+<option>Khyber Pakhtunkhwa</option>
+<option>Balochistan</option>
+<option>Islamabad</option>
+<option>Azad Kashmir</option>
+<option>Gilgit Baltistan</option>
+</select>
+</div>
+<div>
+<label>Qualification</label>
+<input id="qualification" placeholder="e.g. Matric, Bachelor">
+</div>
+<div>
+<label>Last Date</label>
+<input type="date" id="lastDate">
+</div>
+<div>
+<label>Application Link</label>
+<input type="url" id="applicationUrl" placeholder="https://">
+</div>
+</div>
+
+<label>Job Description</label>
+<textarea id="jobDescription" placeholder="Enter job details"></textarea>
+
+<button class="primary" type="submit" id="jobSubmit">Add Job</button>
+<button class="secondary" type="button" onclick="resetJob()">Clear</button>
+</form>
+</div>
+
+<div class="panel">
+<h2>Manage Jobs</h2>
+<div id="jobsList">Loading jobs...</div>
+</div>
+
+<div class="panel">
+<h2 id="resultHeading">Add Educational Result</h2>
+<form id="resultForm">
+<input type="hidden" id="resultId">
+<div class="grid">
+<div>
+<label>Result Title *</label>
+<input id="resultTitle" required placeholder="e.g. Matric Result 2027">
+</div>
+<div>
+<label>Board / University</label>
+<input id="board" placeholder="e.g. BISE Lahore">
+</div>
+<div>
+<label>Province</label>
+<select id="resultProvince">
+<option value="">Select Province</option>
+<option>Punjab</option>
+<option>Sindh</option>
+<option>Khyber Pakhtunkhwa</option>
+<option>Balochistan</option>
+<option>Islamabad</option>
+<option>Azad Kashmir</option>
+<option>Gilgit Baltistan</option>
+</select>
+</div>
+<div>
+<label>Class / Examination</label>
+<input id="className" placeholder="e.g. 10th Class">
+</div>
+<div>
+<label>Year</label>
+<input type="number" id="year" placeholder="2027">
+</div>
+<div>
+<label>Official Result Link</label>
+<input type="url" id="resultUrl" placeholder="https://">
+</div>
+</div>
+<label>Description</label>
+<textarea id="resultDescription" placeholder="Enter result details"></textarea>
+<button class="primary" type="submit" id="resultSubmit">Add Result</button>
+<button class="secondary" type="button" onclick="resetResult()">Clear</button>
+</form>
+</div>
+
+<div class="panel">
+<h2>Manage Results</h2>
+<div id="resultsList">Loading results...</div>
+</div>
+
+</div>
+</div>
+
+<script>
+const SUPABASE_URL="https://loufwlfhcinjrbwxyxnj.supabase.co";
+const SUPABASE_KEY="sb_publishable_t5GeO8dLPdYmTxmeAbpRFw_deDIF86A";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const $=id=>document.getElementById(id);
+const safe=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function message(text){
+$("message").textContent=text;
+}
+
+async function checkAdmin(){
+const {data:{session}}=await db.auth.getSession();
+if(!session)return showLogin();
+
+const {data,error}=await db.from("admin_users")
+.select("user_id").eq("user_id",session.user.id).maybeSingle();
+
+if(error||!data){
+await db.auth.signOut();
+showLogin();
+message("Admin permission not found. Check your Admin account.");
+return;
+}
+
+$("loginBox").style.display="none";
+$("dashboard").style.display="block";
+$("logout").style.display="inline-block";
+$("adminEmail").textContent="Logged in: "+session.user.email;
+loadJobs();
+loadResults();
+}
+
+function showLogin(){
+$("loginBox").style.display="block";
+$("dashboard").style.display="none";
+$("logout").style.display="none";
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+e.preventDefault();
+message("Please wait...");
+const {error}=await db.auth.signInWithPassword({
+email:$("email").value.trim(),
+password:$("password").value
+});
+if(error){message(error.message);return;}
+await checkAdmin();
+});
+
+async function logout(){
+await db.auth.signOut();
+showLogin();
+message("Logged out successfully.");
+}
+
+function resetJob(){
+$("jobForm").reset();
+$("jobId").value="";
+$("jobHeading").textContent="Add New Job";
+$("jobSubmit").textContent="Add Job";
+}
+
+$("jobForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const id=$("jobId").value;
+const record={
+title:$("jobTitle").value.trim(),
+company:$("company").value.trim(),
+department:$("company").value.trim(),
+job_type:$("jobType").value,
+city:$("city").value.trim(),
+province:$("province").value,
+qualification:$("qualification").value.trim(),
+last_date:$("lastDate").value||null,
+application_url:$("applicationUrl").value.trim(),
+description:$("jobDescription").value.trim(),
+is_active:true
+};
+const result=id
+?await db.from("jobs").update(record).eq("id",id)
+:await db.from("jobs").insert(record);
+
+if(result.error){alert(result.error.message);return;}
+alert(id?"Job updated successfully":"Job added successfully");
+resetJob();
+loadJobs();
+});
+
+async function loadJobs(){
+const {data,error}=await db.from("jobs").select("*").order("created_at",{ascending:false});
+if(error){$("jobsList").textContent=error.message;return;}
+$("jobsList").innerHTML=data.length?data.map(j=>`
+<div class="item">
+<h3>${safe(j.title)}</h3>
+<p>${safe(j.company)} | ${safe(j.job_type)} | ${safe(j.city)}</p>
+<p>Status: ${j.is_active?"Active":"Inactive"}</p>
+<div class="actions">
+<button class="secondary" onclick="editJob(${j.id})">Edit</button>
+<button class="secondary" onclick="toggleJob(${j.id},${!j.is_active})">${j.is_active?"Hide":"Publish"}</button>
+<button class="danger" onclick="deleteJob(${j.id})">Delete</button>
+</div>
+</div>`).join(""):"No jobs added yet.";
+}
+
+async function editJob(id){
+const {data,error}=await db.from("jobs").select("*").eq("id",id).single();
+if(error){alert(error.message);return;}
+$("jobId").value=data.id;
+$("jobTitle").value=data.title||"";
+$("company").value=data.company||data.department||"";
+$("jobType").value=data.job_type||"government";
+$("city").value=data.city||"";
+$("province").value=data.province||"";
+$("qualification").value=data.qualification||"";
+$("lastDate").value=data.last_date||"";
+$("applicationUrl").value=data.application_url||"";
+$("jobDescription").value=data.description||"";
+$("jobHeading").textContent="Edit Job";
+$("jobSubmit").textContent="Update Job";
+$("jobForm").scrollIntoView({behavior:"smooth"});
+}
+
+async function toggleJob(id,active){
+const {error}=await db.from("jobs").update({is_active:active}).eq("id",id);
+if(error){alert(error.message);return;}
+loadJobs();
+}
+
+async function deleteJob(id){
+if(!confirm("Delete this job?"))return;
+const {error}=await db.from("jobs").delete().eq("id",id);
+if(error){alert(error.message);return;}
+loadJobs();
+}
+
+function resetResult(){
+$("resultForm").reset();
+$("resultId").value="";
+$("resultHeading").textContent="Add Educational Result";
+$("resultSubmit").textContent="Add Result";
+}
+
+$("resultForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const id=$("resultId").value;
+const record={
+title:$("resultTitle").value.trim(),
+board:$("board").value.trim(),
+province:$("resultProvince").value,
+class_name:$("className").value.trim(),
+year:$("year").value?Number($("year").value):null,
+result_url:$("resultUrl").value.trim(),
+description:$("resultDescription").value.trim(),
+is_active:true
+};
+const result=id
+?await db.from("results").update(record).eq("id",id)
+:await db.from("results").insert(record);
+
+if(result.error){alert(result.error.message);return;}
+alert(id?"Result updated successfully":"Result added successfully");
+resetResult();
+loadResults();
+});
+
+async function loadResults(){
+const {data,error}=await db.from("results").select("*").order("created_at",{ascending:false});
+if(error){$("resultsList").textContent=error.message;return;}
+$("resultsList").innerHTML=data.length?data.map(r=>`
+<div class="item">
+<h3>${safe(r.title)}</h3>
+<p>${safe(r.board)} | ${safe(r.class_name)} | ${safe(r.year)}</p>
+<p>Status: ${r.is_active?"Active":"Inactive"}</p>
+<div class="actions">
+<button class="secondary" onclick="editResult(${r.id})">Edit</button>
+<button class="secondary" onclick="toggleResult(${r.id},${!r.is_active})">${r.is_active?"Hide":"Publish"}</button>
+<button class="danger" onclick="deleteResult(${r.id})">Delete</button>
+</div>
+</div>`).join(""):"No results added yet.";
+}
+
+async function editResult(id){
+const {data,error}=await db.from("results").select("*").eq("id",id).single();
+if(error){alert(error.message);return;}
+$("resultId").value=data.id;
+$("resultTitle").value=data.title||"";
+$("board").value=data.board||"";
+$("resultProvince").value=data.province||"";
+$("className").value=data.class_name||"";
+$("year").value=data.year||"";
+$("resultUrl").value=data.result_url||"";
+$("resultDescription").value=data.description||"";
+$("resultHeading").textContent="Edit Result";
+$("resultSubmit").textContent="Update Result";
+$("resultForm").scrollIntoView({behavior:"smooth"});
+}
+
+async function toggleResult(id,active){
+const {error}=await db.from("results").update({is_active:active}).eq("id",id);
+if(error){alert(error.message);return;}
+loadResults();
+}
+
+async function deleteResult(id){
+if(!confirm("Delete this result?"))return;
+const {error}=await db.from("results").delete().eq("id",id);
+if(error){alert(error.message);return;}
+loadResults();
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+if(event==="SIGNED_OUT")showLogin();
+});
+
+checkAdmin();
+</script>
+</body>
+</html>
