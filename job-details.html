@@ -19,10 +19,13 @@ h1{font-size:27px;margin:15px 0}
 .expired{background:#fde8e8;color:#b42318}
 p{line-height:1.8;color:#526176;margin:12px 0;font-size:15px;overflow-wrap:anywhere}
 h2{font-size:19px;margin-top:25px}
-.btn{display:inline-block;background:#08a878;color:white;padding:13px 22px;border-radius:7px;text-decoration:none;font-weight:bold;margin-top:18px}
+.btn{display:inline-block;background:#08a878;color:white;padding:13px 22px;border-radius:7px;text-decoration:none;font-weight:bold;margin-top:18px;margin-right:7px}
 .btn:hover{background:#07865f}
+.ad-btn{background:#245b91}
+.ad-btn:hover{background:#17436e}
 .back{display:inline-block;color:#087b59;text-decoration:none;margin-bottom:20px;font-weight:bold}
 .status{padding:30px;text-align:center;color:#718096}
+.job-image{display:block;width:100%;max-height:520px;object-fit:contain;background:#f5f7fb;border-radius:9px;margin:20px 0}
 footer{text-align:center;background:#092b45;color:white;padding:25px;margin-top:50px}
 footer p{color:#c8d7e3;font-size:13px}
 @media(max-width:600px){.card{padding:20px}h1{font-size:23px}}
@@ -36,7 +39,6 @@ footer p{color:#c8d7e3;font-size:13px}
 
 <main class="container">
 <a class="back" href="index.html#jobs">← Back to Jobs</a>
-
 <div class="card" id="jobDetails">
 <div class="status">Loading job details...</div>
 </div>
@@ -54,11 +56,12 @@ const SUPABASE_KEY="sb_publishable_t5GeO8dLPdYmTxmeAbpRFw_deDIF86A";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 function safe(value){
-return String(value??"").replace(/[&<>"']/g,char=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
-})[char]);
+return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[char]);
 }
-
+function validWebUrl(value){
+const url=String(value||"").trim();
+return /^https?:\/\//i.test(url)?url:"";
+}
 function isExpired(date){
 if(!date)return false;
 const today=new Date();
@@ -71,32 +74,21 @@ async function loadJob(){
 const box=document.getElementById("jobDetails");
 const id=new URLSearchParams(window.location.search).get("id");
 
-if(!id){
-box.innerHTML="<div class='status'>Job ID is missing.</div>";
-return;
-}
+if(!id){box.innerHTML="<div class='status'>Job ID is missing.</div>";return;}
 
-const {data:job,error}=await db
-.from("jobs")
-.select("*")
-.eq("id",id)
-.eq("is_active",true)
-.maybeSingle();
+const {data:job,error}=await db.from("jobs").select("*").eq("id",id).eq("is_active",true).maybeSingle();
 
 if(error){
 console.error(error);
 box.innerHTML="<div class='status'>Unable to load job details. Please try again.</div>";
 return;
 }
-
-if(!job){
-box.innerHTML="<div class='status'>Job not found or no longer available.</div>";
-return;
-}
+if(!job){box.innerHTML="<div class='status'>Job not found or no longer available.</div>";return;}
 
 const expired=isExpired(job.last_date);
-const applicationUrl=String(job.application_url||"").trim();
-const validUrl=/^https?:\/\//i.test(applicationUrl);
+const applicationUrl=validWebUrl(job.application_url);
+const imageUrl=validWebUrl(job.image_url);
+const advertisementUrl=validWebUrl(job.advertisement_url);
 
 box.innerHTML=`
 <span class="tag ${expired?"expired":""}">
@@ -104,6 +96,8 @@ ${expired?"Application Expired":safe(job.job_type||"Job Opportunity")}
 </span>
 
 <h1>${safe(job.title)}</h1>
+
+${imageUrl?`<img class="job-image" src="${safe(imageUrl)}" alt="${safe(job.title)} job advertisement">`:""}
 
 <p><strong>Department / Company:</strong> ${safe(job.department||job.company||"Not specified")}</p>
 <p><strong>Job Type:</strong> ${safe(job.job_type||"Not specified")}</p>
@@ -115,7 +109,9 @@ ${expired?"Application Expired":safe(job.job_type||"Job Opportunity")}
 <h2>Job Description</h2>
 <p>${safe(job.description||"No additional description provided.")}</p>
 
-${validUrl&&!expired
+${advertisementUrl?`<a class="btn ad-btn" href="${safe(advertisementUrl)}" target="_blank" rel="noopener noreferrer">View Advertisement ↗</a>`:""}
+
+${applicationUrl&&!expired
 ?`<a class="btn" href="${safe(applicationUrl)}" target="_blank" rel="noopener noreferrer">Apply Now →</a>`
 :expired
 ?"<p><strong>Applications for this job have expired.</strong></p>"
