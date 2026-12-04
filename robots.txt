@@ -1,0 +1,5 @@
+
+User-agent: *
+Allow: /
+
+Sitemap: https://all-pakistan-jobs-results.vercel.app/sitemap.xml
