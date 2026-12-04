@@ -30,6 +30,10 @@ label{font-size:13px;font-weight:bold}
 #dashboard{display:none}
 #message{font-size:14px;margin:12px 0;color:#07875f}
 .small{font-size:12px;color:#718096}
+.upload-note{font-size:12px;color:#718096;margin:-8px 0 14px}
+.preview{max-width:180px;max-height:130px;display:block;margin:8px 0;border-radius:7px}
+.file-link{display:inline-block;margin:8px 10px 8px 0;color:#078d68;font-size:13px;font-weight:bold}
+button:disabled{opacity:.6;cursor:not-allowed}
 @media(max-width:600px){.grid{grid-template-columns:1fr}header{gap:10px;flex-wrap:wrap}}
 </style>
 </head>
@@ -65,6 +69,7 @@ label{font-size:13px;font-weight:bold}
 
 <div class="panel">
 <h2 id="jobHeading">Add New Job</h2>
+
 <form id="jobForm">
 <input type="hidden" id="jobId">
 
@@ -73,10 +78,12 @@ label{font-size:13px;font-weight:bold}
 <label>Job Title *</label>
 <input id="jobTitle" required placeholder="e.g. Police Constable">
 </div>
+
 <div>
 <label>Company / Department</label>
 <input id="company" placeholder="Department name">
 </div>
+
 <div>
 <label>Job Type *</label>
 <select id="jobType" required>
@@ -84,10 +91,12 @@ label{font-size:13px;font-weight:bold}
 <option value="private">Private</option>
 </select>
 </div>
+
 <div>
 <label>City</label>
 <input id="city" placeholder="e.g. Lahore">
 </div>
+
 <div>
 <label>Province</label>
 <select id="province">
@@ -101,14 +110,17 @@ label{font-size:13px;font-weight:bold}
 <option>Gilgit Baltistan</option>
 </select>
 </div>
+
 <div>
 <label>Qualification</label>
 <input id="qualification" placeholder="e.g. Matric, Bachelor">
 </div>
+
 <div>
 <label>Last Date</label>
 <input type="date" id="lastDate">
 </div>
+
 <div>
 <label>Application Link</label>
 <input type="url" id="applicationUrl" placeholder="https://">
@@ -118,8 +130,25 @@ label{font-size:13px;font-weight:bold}
 <label>Job Description</label>
 <textarea id="jobDescription" placeholder="Enter job details"></textarea>
 
+<hr>
+
+<h3>Job Image Upload</h3>
+<label>Select Job Image</label>
+<input type="file" id="jobImage" accept="image/*">
+<p class="upload-note">JPG, PNG or WebP image. Maximum 5 MB.</p>
+<img id="imagePreview" class="preview" style="display:none">
+<div id="oldImage"></div>
+
+<h3>Advertisement Upload</h3>
+<label>Select Advertisement (Image or PDF)</label>
+<input type="file" id="jobAdvertisement" accept="image/*,.pdf,application/pdf">
+<p class="upload-note">PDF, JPG, PNG or WebP. Maximum 10 MB.</p>
+<div id="oldAdvertisement"></div>
+
+<br>
 <button class="primary" type="submit" id="jobSubmit">Add Job</button>
 <button class="secondary" type="button" onclick="resetJob()">Clear</button>
+<p id="uploadMessage" class="small"></p>
 </form>
 </div>
 
@@ -132,15 +161,18 @@ label{font-size:13px;font-weight:bold}
 <h2 id="resultHeading">Add Educational Result</h2>
 <form id="resultForm">
 <input type="hidden" id="resultId">
+
 <div class="grid">
 <div>
 <label>Result Title *</label>
 <input id="resultTitle" required placeholder="e.g. Matric Result 2027">
 </div>
+
 <div>
 <label>Board / University</label>
 <input id="board" placeholder="e.g. BISE Lahore">
 </div>
+
 <div>
 <label>Province</label>
 <select id="resultProvince">
@@ -154,21 +186,26 @@ label{font-size:13px;font-weight:bold}
 <option>Gilgit Baltistan</option>
 </select>
 </div>
+
 <div>
 <label>Class / Examination</label>
 <input id="className" placeholder="e.g. 10th Class">
 </div>
+
 <div>
 <label>Year</label>
 <input type="number" id="year" placeholder="2027">
 </div>
+
 <div>
 <label>Official Result Link</label>
 <input type="url" id="resultUrl" placeholder="https://">
 </div>
 </div>
+
 <label>Description</label>
 <textarea id="resultDescription" placeholder="Enter result details"></textarea>
+
 <button class="primary" type="submit" id="resultSubmit">Add Result</button>
 <button class="secondary" type="button" onclick="resetResult()">Clear</button>
 </form>
@@ -185,10 +222,14 @@ label{font-size:13px;font-weight:bold}
 <script>
 const SUPABASE_URL="https://loufwlfhcinjrbwxyxnj.supabase.co";
 const SUPABASE_KEY="sb_publishable_t5GeO8dLPdYmTxmeAbpRFw_deDIF86A";
+const BUCKET="job-advertisements";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 const $=id=>document.getElementById(id);
-const safe=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const safe=value=>String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
 
 function message(text){
 $("message").textContent=text;
@@ -196,10 +237,16 @@ $("message").textContent=text;
 
 async function checkAdmin(){
 const {data:{session}}=await db.auth.getSession();
-if(!session)return showLogin();
+
+if(!session){
+showLogin();
+return;
+}
 
 const {data,error}=await db.from("admin_users")
-.select("user_id").eq("user_id",session.user.id).maybeSingle();
+.select("user_id")
+.eq("user_id",session.user.id)
+.maybeSingle();
 
 if(error||!data){
 await db.auth.signOut();
@@ -212,6 +259,7 @@ $("loginBox").style.display="none";
 $("dashboard").style.display="block";
 $("logout").style.display="inline-block";
 $("adminEmail").textContent="Logged in: "+session.user.email;
+
 loadJobs();
 loadResults();
 }
@@ -225,11 +273,17 @@ $("logout").style.display="none";
 $("loginForm").addEventListener("submit",async e=>{
 e.preventDefault();
 message("Please wait...");
+
 const {error}=await db.auth.signInWithPassword({
 email:$("email").value.trim(),
 password:$("password").value
 });
-if(error){message(error.message);return;}
+
+if(error){
+message(error.message);
+return;
+}
+
 await checkAdmin();
 });
 
@@ -244,11 +298,91 @@ $("jobForm").reset();
 $("jobId").value="";
 $("jobHeading").textContent="Add New Job";
 $("jobSubmit").textContent="Add Job";
+$("uploadMessage").textContent="";
+$("oldImage").innerHTML="";
+$("oldAdvertisement").innerHTML="";
+$("imagePreview").style.display="none";
+$("imagePreview").src="";
+}
+
+$("jobImage").addEventListener("change",()=>{
+const file=$("jobImage").files[0];
+const preview=$("imagePreview");
+
+if(!file){
+preview.style.display="none";
+return;
+}
+
+if(!file.type.startsWith("image/")||file.size>5*1024*1024){
+alert("Please select an image smaller than 5 MB.");
+$("jobImage").value="";
+preview.style.display="none";
+return;
+}
+
+preview.src=URL.createObjectURL(file);
+preview.style.display="block";
+});
+
+async function uploadFile(file,folder,maxSize){
+if(!file)return null;
+
+if(file.size>maxSize){
+throw new Error("File is too large: "+file.name);
+}
+
+const extension=file.name.split(".").pop().toLowerCase();
+const filename=folder+"/"+crypto.randomUUID()+"."+extension;
+
+const {error}=await db.storage.from(BUCKET).upload(filename,file,{
+upsert:false,
+contentType:file.type
+});
+
+if(error)throw error;
+
+const {data}=db.storage.from(BUCKET).getPublicUrl(filename);
+return data.publicUrl;
+}
+
+function publicFileLink(url,label){
+if(!url)return "";
+return `<a class="file-link" href="${safe(url)}" target="_blank" rel="noopener noreferrer">${label} →</a>`;
 }
 
 $("jobForm").addEventListener("submit",async e=>{
 e.preventDefault();
+
+const submit=$("jobSubmit");
+submit.disabled=true;
+submit.textContent="Please wait...";
+$("uploadMessage").textContent="Saving job and uploading files...";
+
+try{
 const id=$("jobId").value;
+
+let imageUrl=window.currentJobImage||"";
+let advertisementUrl=window.currentJobAdvertisement||"";
+
+const imageFile=$("jobImage").files[0];
+const advertisementFile=$("jobAdvertisement").files[0];
+
+if(imageFile){
+imageUrl=await uploadFile(imageFile,"images",5*1024*1024);
+}
+
+if(advertisementFile){
+const isPdf=advertisementFile.type==="application/pdf";
+const isImage=advertisementFile.type.startsWith("image/");
+
+if(!isPdf&&!isImage){
+throw new Error("Advertisement must be a PDF or image.");
+}
+
+advertisementUrl=await uploadFile(advertisementFile,"advertisements",10*1024*1024);
+}
+
 const record={
 title:$("jobTitle").value.trim(),
 company:$("company").value.trim(),
@@ -260,37 +394,64 @@ qualification:$("qualification").value.trim(),
 last_date:$("lastDate").value||null,
 application_url:$("applicationUrl").value.trim(),
 description:$("jobDescription").value.trim(),
+image_url:imageUrl||null,
+advertisement_url:advertisementUrl||null,
 is_active:true
 };
+
 const result=id
 ?await db.from("jobs").update(record).eq("id",id)
 :await db.from("jobs").insert(record);
 
-if(result.error){alert(result.error.message);return;}
-alert(id?"Job updated successfully":"Job added successfully");
+if(result.error)throw result.error;
+
+alert(id?"Job updated successfully!":"Job added successfully!");
 resetJob();
 loadJobs();
+
+}catch(error){
+alert("Error: "+error.message);
+$("uploadMessage").textContent="Please check the error and try again.";
+}finally{
+submit.disabled=false;
+submit.textContent=$("jobId").value?"Update Job":"Add Job";
+}
 });
 
 async function loadJobs(){
-const {data,error}=await db.from("jobs").select("*").order("created_at",{ascending:false});
-if(error){$("jobsList").textContent=error.message;return;}
+const {data,error}=await db.from("jobs")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error){
+$("jobsList").textContent=error.message;
+return;
+}
+
 $("jobsList").innerHTML=data.length?data.map(j=>`
 <div class="item">
 <h3>${safe(j.title)}</h3>
 <p>${safe(j.company)} | ${safe(j.job_type)} | ${safe(j.city)}</p>
 <p>Status: ${j.is_active?"Active":"Inactive"}</p>
+${publicFileLink(j.image_url,"View Job Image")}
+${publicFileLink(j.advertisement_url,"View Advertisement")}
 <div class="actions">
-<button class="secondary" onclick="editJob(${j.id})">Edit</button>
-<button class="secondary" onclick="toggleJob(${j.id},${!j.is_active})">${j.is_active?"Hide":"Publish"}</button>
-<button class="danger" onclick="deleteJob(${j.id})">Delete</button>
+<button class="secondary" onclick="editJob('${safe(j.id)}')">Edit</button>
+<button class="secondary" onclick="toggleJob('${safe(j.id)}',${!j.is_active})">${j.is_active?"Hide":"Publish"}</button>
+<button class="danger" onclick="deleteJob('${safe(j.id)}')">Delete</button>
 </div>
 </div>`).join(""):"No jobs added yet.";
 }
 
 async function editJob(id){
-const {data,error}=await db.from("jobs").select("*").eq("id",id).single();
-if(error){alert(error.message);return;}
+const {data,error}=await db.from("jobs")
+.select("*").eq("id",id).single();
+
+if(error){
+alert(error.message);
+return;
+}
+
 $("jobId").value=data.id;
 $("jobTitle").value=data.title||"";
 $("company").value=data.company||data.department||"";
@@ -301,21 +462,43 @@ $("qualification").value=data.qualification||"";
 $("lastDate").value=data.last_date||"";
 $("applicationUrl").value=data.application_url||"";
 $("jobDescription").value=data.description||"";
+
+window.currentJobImage=data.image_url||"";
+window.currentJobAdvertisement=data.advertisement_url||"";
+
+$("oldImage").innerHTML=publicFileLink(data.image_url,"Current Job Image");
+$("oldAdvertisement").innerHTML=publicFileLink(data.advertisement_url,"Current Advertisement");
+
+$("imagePreview").style.display="none";
+$("jobImage").value="";
+$("jobAdvertisement").value="";
+
 $("jobHeading").textContent="Edit Job";
 $("jobSubmit").textContent="Update Job";
+
 $("jobForm").scrollIntoView({behavior:"smooth"});
 }
 
 async function toggleJob(id,active){
-const {error}=await db.from("jobs").update({is_active:active}).eq("id",id);
-if(error){alert(error.message);return;}
+const {error}=await db.from("jobs")
+.update({is_active:active}).eq("id",id);
+
+if(error){
+alert(error.message);
+return;
+}
 loadJobs();
 }
 
 async function deleteJob(id){
 if(!confirm("Delete this job?"))return;
+
 const {error}=await db.from("jobs").delete().eq("id",id);
-if(error){alert(error.message);return;}
+
+if(error){
+alert(error.message);
+return;
+}
 loadJobs();
 }
 
@@ -328,7 +511,9 @@ $("resultSubmit").textContent="Add Result";
 
 $("resultForm").addEventListener("submit",async e=>{
 e.preventDefault();
+
 const id=$("resultId").value;
+
 const record={
 title:$("resultTitle").value.trim(),
 board:$("board").value.trim(),
@@ -339,35 +524,53 @@ result_url:$("resultUrl").value.trim(),
 description:$("resultDescription").value.trim(),
 is_active:true
 };
+
 const result=id
 ?await db.from("results").update(record).eq("id",id)
 :await db.from("results").insert(record);
 
-if(result.error){alert(result.error.message);return;}
+if(result.error){
+alert(result.error.message);
+return;
+}
+
 alert(id?"Result updated successfully":"Result added successfully");
 resetResult();
 loadResults();
 });
 
 async function loadResults(){
-const {data,error}=await db.from("results").select("*").order("created_at",{ascending:false});
-if(error){$("resultsList").textContent=error.message;return;}
+const {data,error}=await db.from("results")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error){
+$("resultsList").textContent=error.message;
+return;
+}
+
 $("resultsList").innerHTML=data.length?data.map(r=>`
 <div class="item">
 <h3>${safe(r.title)}</h3>
 <p>${safe(r.board)} | ${safe(r.class_name)} | ${safe(r.year)}</p>
 <p>Status: ${r.is_active?"Active":"Inactive"}</p>
 <div class="actions">
-<button class="secondary" onclick="editResult(${r.id})">Edit</button>
-<button class="secondary" onclick="toggleResult(${r.id},${!r.is_active})">${r.is_active?"Hide":"Publish"}</button>
-<button class="danger" onclick="deleteResult(${r.id})">Delete</button>
+<button class="secondary" onclick="editResult('${safe(r.id)}')">Edit</button>
+<button class="secondary" onclick="toggleResult('${safe(r.id)}',${!r.is_active})">${r.is_active?"Hide":"Publish"}</button>
+<button class="danger" onclick="deleteResult('${safe(r.id)}')">Delete</button>
 </div>
 </div>`).join(""):"No results added yet.";
 }
 
 async function editResult(id){
-const {data,error}=await db.from("results").select("*").eq("id",id).single();
-if(error){alert(error.message);return;}
+const {data,error}=await db.from("results")
+.select("*").eq("id",id).single();
+
+if(error){
+alert(error.message);
+return;
+}
+
 $("resultId").value=data.id;
 $("resultTitle").value=data.title||"";
 $("board").value=data.board||"";
@@ -376,21 +579,32 @@ $("className").value=data.class_name||"";
 $("year").value=data.year||"";
 $("resultUrl").value=data.result_url||"";
 $("resultDescription").value=data.description||"";
+
 $("resultHeading").textContent="Edit Result";
 $("resultSubmit").textContent="Update Result";
 $("resultForm").scrollIntoView({behavior:"smooth"});
 }
 
 async function toggleResult(id,active){
-const {error}=await db.from("results").update({is_active:active}).eq("id",id);
-if(error){alert(error.message);return;}
+const {error}=await db.from("results")
+.update({is_active:active}).eq("id",id);
+
+if(error){
+alert(error.message);
+return;
+}
 loadResults();
 }
 
 async function deleteResult(id){
 if(!confirm("Delete this result?"))return;
+
 const {error}=await db.from("results").delete().eq("id",id);
-if(error){alert(error.message);return;}
+
+if(error){
+alert(error.message);
+return;
+}
 loadResults();
 }
 
