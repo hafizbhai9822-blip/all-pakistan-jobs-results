@@ -36,13 +36,16 @@ nav a:hover{color:#08a878}
 .card a{display:inline-block;margin-top:15px;color:#078d68;text-decoration:none;font-weight:bold;font-size:14px}
 .job-section{background:#fff}
 .job-list{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
-.job{background:white;border:1px solid #e7ebf1;border-radius:10px;padding:20px}
+.job{background:white;border:1px solid #e7ebf1;border-radius:10px;padding:20px;overflow:hidden}
+.job-image{width:100%;max-height:260px;object-fit:contain;background:#f5f7fb;border-radius:8px;margin-bottom:15px}
 .job h3{font-size:17px;margin-bottom:10px}
 .job p{font-size:13px;color:#68788c;margin:7px 0;line-height:1.5}
 .tag{display:inline-block;background:#e8f8f1;color:#087b59;padding:5px 9px;border-radius:5px;font-size:11px;margin-bottom:10px}
 .expired{background:#fde8e8;color:#b42318}
-.apply{display:inline-block;margin-top:12px;padding:10px 16px;background:#0a9b70;color:white;border-radius:6px;text-decoration:none;font-size:13px}
+.apply,.ad-link{display:inline-block;margin-top:12px;padding:10px 16px;background:#0a9b70;color:white;border-radius:6px;text-decoration:none;font-size:13px;margin-right:5px}
+.ad-link{background:#245b91}
 .apply:hover{background:#07865f}
+.ad-link:hover{background:#17436e}
 .results{background:#edf5fa}
 .result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .result{background:white;padding:20px;border-radius:10px}
@@ -89,16 +92,13 @@ nav a{font-size:12px}
 <section class="hero" id="home">
 <h1>Find Your Dream Job in Pakistan</h1>
 <p>Government Jobs, Private Jobs & Educational Results — All in One Place</p>
-
 <div class="search">
 <input id="keyword" type="text" placeholder="Search job or department...">
-
 <select id="jobType">
 <option value="all">All Jobs</option>
 <option value="government">Government</option>
 <option value="private">Private</option>
 </select>
-
 <select id="province">
 <option value="all">All Provinces</option>
 <option value="Punjab">Punjab</option>
@@ -107,10 +107,8 @@ nav a{font-size:12px}
 <option value="Balochistan">Balochistan</option>
 <option value="Islamabad">Islamabad</option>
 </select>
-
 <input id="city" type="text" placeholder="Enter City">
 <input id="qualification" type="text" placeholder="Qualification (e.g. Matric)">
-
 <button class="btn" onclick="searchJobs()">Search Jobs</button>
 <button class="btn reset" onclick="resetSearch()">Reset Filters</button>
 </div>
@@ -122,38 +120,15 @@ nav a{font-size:12px}
 <p>Find the right opportunity for your future</p>
 </div>
 <div class="grid">
-<div class="card">
-<div class="card-icon">🏛️</div>
-<h3>Government Jobs</h3>
-<p>Explore government career opportunities across Pakistan.</p>
-<a href="#government">Explore Jobs →</a>
-</div>
-<div class="card">
-<div class="card-icon">🏢</div>
-<h3>Private Jobs</h3>
-<p>Discover private company and business vacancies.</p>
-<a href="#private">Explore Jobs →</a>
-</div>
-<div class="card">
-<div class="card-icon">🎓</div>
-<h3>Education Results</h3>
-<p>Find school, college and board examination results.</p>
-<a href="#results">Check Results →</a>
-</div>
-<div class="card">
-<div class="card-icon">📋</div>
-<h3>Career Updates</h3>
-<p>Explore career information and application opportunities.</p>
-<a href="#jobs">View Opportunities →</a>
-</div>
+<div class="card"><div class="card-icon">🏛️</div><h3>Government Jobs</h3><p>Explore government career opportunities across Pakistan.</p><a href="#government">Explore Jobs →</a></div>
+<div class="card"><div class="card-icon">🏢</div><h3>Private Jobs</h3><p>Discover private company and business vacancies.</p><a href="#private">Explore Jobs →</a></div>
+<div class="card"><div class="card-icon">🎓</div><h3>Education Results</h3><p>Find school, college and board examination results.</p><a href="#results">Check Results →</a></div>
+<div class="card"><div class="card-icon">📋</div><h3>Career Updates</h3><p>Explore career information and application opportunities.</p><a href="#jobs">View Opportunities →</a></div>
 </div>
 </section>
 
 <section class="container job-section" id="jobs">
-<div class="section-title">
-<h2>Latest Jobs in Pakistan</h2>
-<p>Explore available job opportunities</p>
-</div>
+<div class="section-title"><h2>Latest Jobs in Pakistan</h2><p>Explore available job opportunities</p></div>
 <div id="jobStatus" class="status">Loading jobs...</div>
 <div class="filter-note" id="filterNote"></div>
 <div class="job-list" id="jobList"></div>
@@ -161,81 +136,37 @@ nav a{font-size:12px}
 </section>
 
 <section class="container job-section" id="government">
-<div class="section-title">
-<h2>Government Jobs</h2>
-<p>Latest government job opportunities</p>
-</div>
+<div class="section-title"><h2>Government Jobs</h2><p>Latest government job opportunities</p></div>
 <div class="job-list" id="governmentList"></div>
 </section>
 
 <section class="container job-section" id="private">
-<div class="section-title">
-<h2>Private Jobs</h2>
-<p>Private sector career opportunities</p>
-</div>
+<div class="section-title"><h2>Private Jobs</h2><p>Private sector career opportunities</p></div>
 <div class="job-list" id="privateList"></div>
 </section>
 
 <section class="container results" id="results">
-<div class="section-title">
-<h2>Educational Results</h2>
-<p>Find official school, college and university results</p>
-</div>
+<div class="section-title"><h2>Educational Results</h2><p>Find official school, college and university results</p></div>
 <div id="resultStatus" class="status">Loading results...</div>
 <div class="result-grid" id="databaseResults"></div>
 
-<div class="section-title" style="margin-top:45px">
-<h2>Official Board Websites</h2>
-<p>Visit your relevant board's official website</p>
-</div>
+<div class="section-title" style="margin-top:45px"><h2>Official Board Websites</h2><p>Visit your relevant board's official website</p></div>
 <div class="result-grid">
-<div class="result">
-<h3>📘 Punjab Board Results</h3>
-<p>Matric and Intermediate examination results.</p>
-<a href="https://www.biselahore.com/" target="_blank" rel="noopener">Lahore Board →</a>
-<br><br>
-<a href="https://www.bisegrw.edu.pk/" target="_blank" rel="noopener">Gujranwala Board →</a>
-</div>
-<div class="result">
-<h3>📗 Sindh Board Results</h3>
-<p>School and college examination results.</p>
-<a href="https://www.biek.edu.pk/" target="_blank" rel="noopener">Karachi Board →</a>
-</div>
-<div class="result">
-<h3>📙 Federal Board Results</h3>
-<p>SSC and HSSC examination results.</p>
-<a href="https://www.fbise.edu.pk/" target="_blank" rel="noopener">FBISE →</a>
-</div>
-<div class="result">
-<h3>📕 KPK Board Results</h3>
-<p>Educational examination information.</p>
-<a href="https://www.bisep.edu.pk/" target="_blank" rel="noopener">Peshawar Board →</a>
-</div>
-<div class="result">
-<h3>📒 Balochistan Board Results</h3>
-<p>School and college examination information.</p>
-<a href="https://bbiseqta.edu.pk/" target="_blank" rel="noopener">Quetta Board →</a>
-</div>
-<div class="result">
-<h3>🎓 University Results</h3>
-<p>Find university examination information.</p>
-<a href="https://www.hec.gov.pk/" target="_blank" rel="noopener">HEC Pakistan →</a>
-</div>
+<div class="result"><h3>📘 Punjab Board Results</h3><p>Matric and Intermediate examination results.</p><a href="https://www.biselahore.com/" target="_blank" rel="noopener">Lahore Board →</a><br><br><a href="https://www.bisegrw.edu.pk/" target="_blank" rel="noopener">Gujranwala Board →</a></div>
+<div class="result"><h3>📗 Sindh Board Results</h3><p>School and college examination results.</p><a href="https://www.biek.edu.pk/" target="_blank" rel="noopener">Karachi Board →</a></div>
+<div class="result"><h3>📙 Federal Board Results</h3><p>SSC and HSSC examination results.</p><a href="https://www.fbise.edu.pk/" target="_blank" rel="noopener">FBISE →</a></div>
+<div class="result"><h3>📕 KPK Board Results</h3><p>Educational examination information.</p><a href="https://www.bisep.edu.pk/" target="_blank" rel="noopener">Peshawar Board →</a></div>
+<div class="result"><h3>📒 Balochistan Board Results</h3><p>School and college examination information.</p><a href="https://bbiseqta.edu.pk/" target="_blank" rel="noopener">Quetta Board →</a></div>
+<div class="result"><h3>🎓 University Results</h3><p>Find university examination information.</p><a href="https://www.hec.gov.pk/" target="_blank" rel="noopener">HEC Pakistan →</a></div>
 </div>
 
-<div class="notice">
-<strong>Important:</strong> Results and examination information are provided through official external websites. Select your relevant board to check the latest result.
-</div>
+<div class="notice"><strong>Important:</strong> Results and examination information are provided through official external websites. Select your relevant board to check the latest result.</div>
 </section>
 
 <footer>
 <h2>ALL PAKISTAN JOBS & RESULTS</h2>
 <p>Your Career and Education Information Portal</p>
-<p>
-<a href="#home">Home</a>
-<a href="#jobs">Jobs</a>
-<a href="#results">Results</a>
-</p>
+<p><a href="#home">Home</a><a href="#jobs">Jobs</a><a href="#results">Results</a></p>
 <p>© 2026 All Pakistan Jobs & Results. All Rights Reserved.</p>
 </footer>
 
@@ -244,19 +175,18 @@ nav a{font-size:12px}
 const SUPABASE_URL="https://loufwlfhcinjrbwxyxnj.supabase.co";
 const SUPABASE_KEY="sb_publishable_t5GeO8dLPdYmTxmeAbpRFw_deDIF86A";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
 let allJobs=[];
 
 function safe(value){
-return String(value??"").replace(/[&<>"']/g,char=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
-})[char]);
+return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[char]);
 }
-
+function validWebUrl(value){
+const url=String(value||"").trim();
+return /^https?:\/\//i.test(url)?url:"";
+}
 function jobCategory(type){
 return String(type||"").toLowerCase().includes("private")?"private":"government";
 }
-
 function isExpired(date){
 if(!date)return false;
 const today=new Date();
@@ -268,51 +198,33 @@ return !isNaN(expiry.getTime())&&expiry<localToday;
 function jobCard(job){
 const category=jobCategory(job.job_type);
 const expired=isExpired(job.last_date);
+const image=validWebUrl(job.image_url);
+const advertisement=validWebUrl(job.advertisement_url);
 
 return `
 <div class="job">
-<span class="tag ${expired?"expired":""}">
-${expired?"Expired":category==="private"?"Private Job":"Government Job"}
-</span>
+${image?`<img class="job-image" src="${safe(image)}" alt="${safe(job.title)} job advertisement" loading="lazy">`:""}
+<span class="tag ${expired?"expired":""}">${expired?"Expired":category==="private"?"Private Job":"Government Job"}</span>
 <h3>${safe(job.title)}</h3>
 <p>📍 ${safe(job.city||"Pakistan")}${job.province?", "+safe(job.province):""}, Pakistan</p>
 <p>Department: ${safe(job.department||job.company||"Not specified")}</p>
 <p>Qualification: ${safe(job.qualification||"As mentioned in advertisement")}</p>
 ${job.last_date?`<p>Last Date: ${safe(job.last_date)}</p>`:""}
 <a class="apply" href="job-details.html?id=${encodeURIComponent(job.id)}">View Full Details →</a>
+${advertisement?`<a class="ad-link" href="${safe(advertisement)}" target="_blank" rel="noopener noreferrer">View Advertisement ↗</a>`:""}
 </div>`;
 }
 
 function renderJobs(jobs){
-const list=document.getElementById("jobList");
-const government=document.getElementById("governmentList");
-const privateList=document.getElementById("privateList");
-
-if(!jobs.length){
-list.innerHTML='<p class="empty">No matching jobs found.</p>';
-document.getElementById("noJobs").style.display="none";
-}else{
-list.innerHTML=jobs.map(jobCard).join("");
-document.getElementById("noJobs").style.display="none";
-}
-
-government.innerHTML=allJobs.filter(j=>jobCategory(j.job_type)==="government").map(jobCard).join("")||
-'<p class="empty">No government jobs available right now.</p>';
-
-privateList.innerHTML=allJobs.filter(j=>jobCategory(j.job_type)==="private").map(jobCard).join("")||
-'<p class="empty">No private jobs available right now.</p>';
+document.getElementById("jobList").innerHTML=jobs.length?jobs.map(jobCard).join(""):'<p class="empty">No matching jobs found.</p>';
+document.getElementById("governmentList").innerHTML=allJobs.filter(j=>jobCategory(j.job_type)==="government").map(jobCard).join("")||'<p class="empty">No government jobs available right now.</p>';
+document.getElementById("privateList").innerHTML=allJobs.filter(j=>jobCategory(j.job_type)==="private").map(jobCard).join("")||'<p class="empty">No private jobs available right now.</p>';
 }
 
 async function loadJobs(){
 const status=document.getElementById("jobStatus");
 const {data,error}=await db.from("jobs").select("*").eq("is_active",true);
-
-if(error){
-status.textContent="Jobs could not be loaded. Please try again later.";
-console.error(error);
-return;
-}
-
+if(error){status.textContent="Jobs could not be loaded. Please try again later.";console.error(error);return;}
 allJobs=data||[];
 allJobs.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
 status.style.display="none";
@@ -327,23 +239,17 @@ const city=document.getElementById("city").value.trim().toLowerCase();
 const qualification=document.getElementById("qualification").value.trim().toLowerCase();
 
 const filtered=allJobs.filter(job=>{
-const searchable=[
-job.title,job.company,job.department,job.city,
-job.province,job.qualification,job.description,job.job_type
-].join(" ").toLowerCase();
-
+const searchable=[job.title,job.company,job.department,job.city,job.province,job.qualification,job.description,job.job_type].join(" ").toLowerCase();
 return (!keyword||searchable.includes(keyword))&&
 (type==="all"||jobCategory(job.job_type)===type)&&
 (province==="all"||String(job.province||"").toLowerCase()===province.toLowerCase())&&
 (!city||String(job.city||"").toLowerCase().includes(city))&&
 (!qualification||String(job.qualification||"").toLowerCase().includes(qualification));
 });
-
 document.getElementById("filterNote").textContent="Showing "+filtered.length+" matching job(s).";
 document.getElementById("governmentList").parentElement.style.display="none";
 document.getElementById("privateList").parentElement.style.display="none";
-
-renderJobs(filtered);
+document.getElementById("jobList").innerHTML=filtered.length?filtered.map(jobCard).join(""):'<p class="empty">No matching jobs found.</p>';
 document.getElementById("jobs").scrollIntoView({behavior:"smooth"});
 }
 
@@ -362,36 +268,20 @@ renderJobs(allJobs);
 async function loadResults(){
 const status=document.getElementById("resultStatus");
 const list=document.getElementById("databaseResults");
-
 const {data,error}=await db.from("results").select("*").eq("is_active",true).order("created_at",{ascending:false});
-
-if(error){
-status.textContent="Database results could not be loaded.";
-console.error(error);
-return;
-}
-
+if(error){status.textContent="Database results could not be loaded.";console.error(error);return;}
 status.style.display="none";
-
-if(!data||!data.length){
-list.innerHTML='<p class="empty">No new results have been published yet.</p>';
-return;
-}
-
+if(!data||!data.length){list.innerHTML='<p class="empty">No new results have been published yet.</p>';return;}
 list.innerHTML=data.map(result=>{
-const link=String(result.result_url||"").trim();
-const button=/^https?:\/\//i.test(link)
-?`<a href="${safe(link)}" target="_blank" rel="noopener noreferrer">Check Result →</a>`:"";
-
-return `
-<div class="result">
+const link=validWebUrl(result.result_url);
+const button=link?`<a href="${safe(link)}" target="_blank" rel="noopener noreferrer">Check Result →</a>`:"";
+return `<div class="result">
 <h3>${safe(result.title)}</h3>
 <p>Board / University: ${safe(result.board||"Not specified")}</p>
 <p>Province: ${safe(result.province||"Pakistan")}</p>
 <p>Class: ${safe(result.class_name||"Not specified")}</p>
 <p>Year: ${safe(result.year||"Not specified")}</p>
-<p>${safe(result.description||"")}</p>
-${button}
+<p>${safe(result.description||"")}</p>${button}
 </div>`;
 }).join("");
 }
@@ -399,7 +289,6 @@ ${button}
 document.getElementById("keyword").addEventListener("keydown",e=>{if(e.key==="Enter")searchJobs()});
 document.getElementById("city").addEventListener("keydown",e=>{if(e.key==="Enter")searchJobs()});
 document.getElementById("qualification").addEventListener("keydown",e=>{if(e.key==="Enter")searchJobs()});
-
 loadJobs();
 loadResults();
 </script>
