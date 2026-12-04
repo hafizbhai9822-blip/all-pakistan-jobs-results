@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Details | All Pakistan Jobs & Results</title>
+<meta name="description" content="Complete job details, eligibility and application information.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f5f7fb;color:#17243b}
+header{background:white;padding:18px 7%;box-shadow:0 2px 12px #0001}
+.logo{font-size:21px;font-weight:bold;color:#123b70}
+.logo span{color:#08a878}
+.container{max-width:850px;margin:45px auto;padding:0 20px}
+.card{background:white;padding:30px;border-radius:12px;border:1px solid #e5eaf0}
+h1{font-size:27px;margin:15px 0}
+.tag{display:inline-block;background:#e8f8f1;color:#087b59;padding:7px 12px;border-radius:5px;font-size:12px}
+.expired{background:#fde8e8;color:#b42318}
+p{line-height:1.8;color:#526176;margin:12px 0;font-size:15px;overflow-wrap:anywhere}
+h2{font-size:19px;margin-top:25px}
+.btn{display:inline-block;background:#08a878;color:white;padding:13px 22px;border-radius:7px;text-decoration:none;font-weight:bold;margin-top:18px}
+.btn:hover{background:#07865f}
+.back{display:inline-block;color:#087b59;text-decoration:none;margin-bottom:20px;font-weight:bold}
+.status{padding:30px;text-align:center;color:#718096}
+footer{text-align:center;background:#092b45;color:white;padding:25px;margin-top:50px}
+footer p{color:#c8d7e3;font-size:13px}
+@media(max-width:600px){.card{padding:20px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">ALL PAKISTAN <span>JOBS & RESULTS</span></div>
+</header>
+
+<main class="container">
+<a class="back" href="index.html#jobs">← Back to Jobs</a>
+
+<div class="card" id="jobDetails">
+<div class="status">Loading job details...</div>
+</div>
+</main>
+
+<footer>
+ALL PAKISTAN JOBS & RESULTS
+<p>Your Career and Education Information Portal</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://loufwlfhcinjrbwxyxnj.supabase.co";
+const SUPABASE_KEY="sb_publishable_t5GeO8dLPdYmTxmeAbpRFw_deDIF86A";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+function safe(value){
+return String(value??"").replace(/[&<>"']/g,char=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+})[char]);
+}
+
+function isExpired(date){
+if(!date)return false;
+const today=new Date();
+const localToday=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+const expiry=new Date(date+"T00:00:00");
+return !isNaN(expiry.getTime())&&expiry<localToday;
+}
+
+async function loadJob(){
+const box=document.getElementById("jobDetails");
+const id=new URLSearchParams(window.location.search).get("id");
+
+if(!id){
+box.innerHTML="<div class='status'>Job ID is missing.</div>";
+return;
+}
+
+const {data:job,error}=await db
+.from("jobs")
+.select("*")
+.eq("id",id)
+.eq("is_active",true)
+.maybeSingle();
+
+if(error){
+console.error(error);
+box.innerHTML="<div class='status'>Unable to load job details. Please try again.</div>";
+return;
+}
+
+if(!job){
+box.innerHTML="<div class='status'>Job not found or no longer available.</div>";
+return;
+}
+
+const expired=isExpired(job.last_date);
+const applicationUrl=String(job.application_url||"").trim();
+const validUrl=/^https?:\/\//i.test(applicationUrl);
+
+box.innerHTML=`
+<span class="tag ${expired?"expired":""}">
+${expired?"Application Expired":safe(job.job_type||"Job Opportunity")}
+</span>
+
+<h1>${safe(job.title)}</h1>
+
+<p><strong>Department / Company:</strong> ${safe(job.department||job.company||"Not specified")}</p>
+<p><strong>Job Type:</strong> ${safe(job.job_type||"Not specified")}</p>
+<p><strong>City:</strong> ${safe(job.city||"Not specified")}</p>
+<p><strong>Province:</strong> ${safe(job.province||"Not specified")}</p>
+<p><strong>Qualification:</strong> ${safe(job.qualification||"Not specified")}</p>
+<p><strong>Last Date:</strong> ${safe(job.last_date||"Not specified")}</p>
+
+<h2>Job Description</h2>
+<p>${safe(job.description||"No additional description provided.")}</p>
+
+${validUrl&&!expired
+?`<a class="btn" href="${safe(applicationUrl)}" target="_blank" rel="noopener noreferrer">Apply Now →</a>`
+:expired
+?"<p><strong>Applications for this job have expired.</strong></p>"
+:"<p>Application link is not available yet.</p>"
+}
+`;
+}
+
+loadJob();
+</script>
+</body>
+</html>
