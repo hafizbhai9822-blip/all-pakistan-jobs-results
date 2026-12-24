@@ -4,42 +4,48 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Latest Government & Private Jobs in Pakistan 2026 | All Pakistan Jobs & Results</title>
-<meta name="description" content="Find latest government jobs, private jobs and educational board results across Pakistan.">
+
+<meta name="description" content="Find the latest government jobs and private jobs in Pakistan. Explore vacancies by department, city and province, check job advertisements, and access educational board results.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="google-site-verification" content="bguKpccQJcoD5NT4-htMoJLbICGKH2JDoPCNSAAim6E">
+<meta name="author" content="All Pakistan Jobs & Results">
+<meta name="theme-color" content="#092b55">
+
 <link rel="canonical" href="https://all-pakistan-jobs-results.vercel.app/">
+
 <meta property="og:type" content="website">
 <meta property="og:title" content="Latest Government & Private Jobs in Pakistan 2026">
-<meta property="og:description" content="Find government jobs, private jobs and educational results across Pakistan.">
+<meta property="og:description" content="Explore the latest government jobs, private jobs and educational board results across Pakistan.">
 <meta property="og:url" content="https://all-pakistan-jobs-results.vercel.app/">
 <meta property="og:site_name" content="All Pakistan Jobs & Results">
+
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="All Pakistan Jobs & Results">
-<meta name="twitter:description" content="Latest Government Jobs, Private Jobs and Educational Results in Pakistan.">
+<meta name="twitter:description" content="Find government jobs, private jobs and educational results across Pakistan.">
 
 <script type="application/ld+json">
 {
-  "@context":"https://schema.org",
-  "@type":"WebSite",
-  "name":"All Pakistan Jobs & Results",
-  "url":"https://all-pakistan-jobs-results.vercel.app/",
-  "description":"Latest government jobs, private jobs and educational results across Pakistan.",
-  "inLanguage":"en-PK"
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "All Pakistan Jobs & Results",
+  "url": "https://all-pakistan-jobs-results.vercel.app/",
+  "description": "Find government jobs, private jobs and educational board results across Pakistan.",
+  "inLanguage": "en-PK"
 }
 </script>
 
 <!-- Google AdSense -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6888808850129416"
-     crossorigin="anonymous"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6888808850129416" crossorigin="anonymous"></script>
 
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-Y7Q9P19XDL"></script>
 <script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-Y7Q9P19XDL');
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-Y7Q9P19XDL');
 </script>
 
 <style>
@@ -111,7 +117,7 @@ footer a{color:#7be0bc;text-decoration:none;margin:10px}
 .board-directory{margin-top:35px}
 .board-directory h3{margin-bottom:15px;color:#123b70}
 .board-directory .result{border:1px solid #e7ebf1}
-.board-directory .result a{display:inline-block;margin-top:5px}
+
 @media(max-width:800px){
 .grid{grid-template-columns:repeat(2,1fr)}
 .result-grid{grid-template-columns:repeat(2,1fr)}
@@ -185,15 +191,19 @@ nav a{font-size:12px}
 <section class="seo-intro">
 <div class="container">
 <h2>Latest Jobs in Pakistan</h2>
-<p>All Pakistan Jobs & Results provides information about the latest government jobs and private jobs in Pakistan. Explore employment opportunities from different cities, provinces, departments and organizations. Find job details, qualifications, application deadlines and advertisement links where available.</p>
+<p>All Pakistan Jobs & Results provides information about the latest government jobs and private jobs in Pakistan. Explore employment opportunities from different cities, provinces, departments and organizations. Find job details, qualifications, application deadlines and advertisement links where available. Always check the official advertisement and recruitment website before applying.</p>
+
 <h3>Government Jobs in Pakistan</h3>
 <p>Explore government job opportunities in Pakistan, including federal and provincial vacancies. Check available positions in Punjab, Sindh, Khyber Pakhtunkhwa, Balochistan and Islamabad.</p>
 <p><a href="#government">View Government Jobs in Pakistan →</a></p>
+
 <h3>Private Jobs in Pakistan</h3>
 <p>Find private sector jobs in Pakistan and explore opportunities in companies and businesses.</p>
 <p><a href="#private">View Private Jobs in Pakistan →</a></p>
+
 <h3>Jobs by City and Province</h3>
 <p>Search for jobs in Lahore, Karachi, Islamabad, Rawalpindi, Faisalabad, Multan, Peshawar, Quetta and other cities.</p>
+
 <h3>Educational Board Results in Pakistan</h3>
 <p>Find educational result information for Matric, Intermediate and other examinations from educational boards across Pakistan.</p>
 <p><a href="#results">Check Educational Results →</a></p>
@@ -341,13 +351,16 @@ let allJobs=[];
 function safe(value){
 return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[char]);
 }
+
 function validWebUrl(value){
 const url=String(value||"").trim();
 return /^https?:\/\//i.test(url)?url:"";
 }
+
 function jobCategory(type){
 return String(type||"").toLowerCase().includes("private")?"private":"government";
 }
+
 function isExpired(date){
 if(!date)return false;
 const today=new Date();
@@ -355,11 +368,13 @@ const localToday=new Date(today.getFullYear(),today.getMonth(),today.getDate());
 const expiry=new Date(date+"T00:00:00");
 return !isNaN(expiry.getTime())&&expiry<localToday;
 }
+
 function jobCard(job){
 const category=jobCategory(job.job_type);
 const expired=isExpired(job.last_date);
 const image=validWebUrl(job.image_url);
 const advertisement=validWebUrl(job.advertisement_url);
+
 return `<div class="job">
 ${image?`<img class="job-image" src="${safe(image)}" alt="${safe(job.title)} job advertisement" loading="lazy">`:""}
 <span class="tag ${expired?"expired":""}">${expired?"Expired":category==="private"?"Private Job":"Government Job"}</span>
@@ -372,36 +387,55 @@ ${job.last_date?`<p>Last Date: ${safe(job.last_date)}</p>`:""}
 ${advertisement?`<a class="ad-link" href="${safe(advertisement)}" target="_blank" rel="noopener noreferrer">View Advertisement ↗</a>`:""}
 </div>`;
 }
+
 function renderJobs(jobs){
 document.getElementById("jobList").innerHTML=jobs.length?jobs.map(jobCard).join(""):'<p class="empty">No matching jobs found.</p>';
+
 document.getElementById("governmentList").innerHTML=allJobs.filter(j=>jobCategory(j.job_type)==="government").map(jobCard).join("")||'<p class="empty">No government jobs available right now.</p>';
+
 document.getElementById("privateList").innerHTML=allJobs.filter(j=>jobCategory(j.job_type)==="private").map(jobCard).join("")||'<p class="empty">No private jobs available right now.</p>';
 }
+
 async function loadJobs(){
 const status=document.getElementById("jobStatus");
 const {data,error}=await db.from("jobs").select("*").eq("is_active",true);
-if(error){status.textContent="Jobs could not be loaded. Please try again later.";console.error(error);return;}
+
+if(error){
+status.textContent="Jobs could not be loaded. Please try again later.";
+console.error(error);
+return;
+}
+
 allJobs=data||[];
 allJobs.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
 status.style.display="none";
 renderJobs(allJobs);
 }
+
 function searchJobs(){
 const keyword=document.getElementById("keyword").value.trim().toLowerCase();
 const type=document.getElementById("jobType").value;
 const province=document.getElementById("province").value;
 const city=document.getElementById("city").value.trim().toLowerCase();
 const qualification=document.getElementById("qualification").value.trim().toLowerCase();
+
 const filtered=allJobs.filter(job=>{
 const searchable=[job.title,job.company,job.department,job.city,job.province,job.qualification,job.description,job.job_type].join(" ").toLowerCase();
-return (!keyword||searchable.includes(keyword))&&(type==="all"||jobCategory(job.job_type)===type)&&(province==="all"||String(job.province||"").toLowerCase()===province.toLowerCase())&&(!city||String(job.city||"").toLowerCase().includes(city))&&(!qualification||String(job.qualification||"").toLowerCase().includes(qualification));
+
+return (!keyword||searchable.includes(keyword))&&
+(type==="all"||jobCategory(job.job_type)===type)&&
+(province==="all"||String(job.province||"").toLowerCase()===province.toLowerCase())&&
+(!city||String(job.city||"").toLowerCase().includes(city))&&
+(!qualification||String(job.qualification||"").toLowerCase().includes(qualification));
 });
+
 document.getElementById("filterNote").textContent="Showing "+filtered.length+" matching job(s).";
 document.getElementById("governmentList").parentElement.style.display="none";
 document.getElementById("privateList").parentElement.style.display="none";
 document.getElementById("jobList").innerHTML=filtered.length?filtered.map(jobCard).join(""):'<p class="empty">No matching jobs found.</p>';
 document.getElementById("jobs").scrollIntoView({behavior:"smooth"});
 }
+
 function resetSearch(){
 document.getElementById("keyword").value="";
 document.getElementById("jobType").value="all";
@@ -417,14 +451,35 @@ renderJobs(allJobs);
 async function loadResults(){
 const status=document.getElementById("resultStatus");
 const list=document.getElementById("databaseResults");
+
 const {data,error}=await db.from("results").select("*").eq("is_active",true).order("created_at",{ascending:false});
-if(error){status.textContent="Database results could not be loaded.";console.error(error);return;}
+
+if(error){
+status.textContent="Database results could not be loaded.";
+console.error(error);
+return;
+}
+
 status.style.display="none";
-if(!data||!data.length){list.innerHTML='<p class="empty">No new results have been published yet.</p>';return;}
+
+if(!data||!data.length){
+list.innerHTML='<p class="empty">No new results have been published yet.</p>';
+return;
+}
+
 list.innerHTML=data.map(result=>{
 const link=validWebUrl(result.result_url);
 const button=link?`<a href="${safe(link)}" target="_blank" rel="noopener noreferrer">Check Result →</a>`:"";
-return `<div class="result"><h3>${safe(result.title)}</h3><p>Board / University: ${safe(result.board||"Not specified")}</p><p>Province: ${safe(result.province||"Pakistan")}</p><p>Class: ${safe(result.class_name||"Not specified")}</p><p>Year: ${safe(result.year||"Not specified")}</p><p>${safe(result.description||"")}</p>${button}</div>`;
+
+return `<div class="result">
+<h3>${safe(result.title)}</h3>
+<p>Board / University: ${safe(result.board||"Not specified")}</p>
+<p>Province: ${safe(result.province||"Pakistan")}</p>
+<p>Class: ${safe(result.class_name||"Not specified")}</p>
+<p>Year: ${safe(result.year||"Not specified")}</p>
+<p>${safe(result.description||"")}</p>
+${button}
+</div>`;
 }).join("");
 }
 
@@ -441,6 +496,7 @@ Punjab:[
 {name:"BISE Sahiwal",url:"https://bisesahiwal.edu.pk/"},
 {name:"BISE Dera Ghazi Khan",url:"https://www.bisedgkhan.edu.pk/"}
 ],
+
 Sindh:[
 {name:"BSEK Karachi (Matric)",url:"https://www.bsek.edu.pk/"},
 {name:"BIEK Karachi (Intermediate)",url:"https://www.biek.edu.pk/"},
@@ -451,6 +507,7 @@ Sindh:[
 {name:"BISE Shaheed Benazirabad",url:"https://bisesba.edu.pk/"},
 {name:"Aga Khan University Examination Board",url:"https://examinationboard.aku.edu/"}
 ],
+
 KPK:[
 {name:"BISE Peshawar",url:"https://www.bisep.edu.pk/"},
 {name:"BISE Abbottabad",url:"https://www.biseatd.edu.pk/"},
@@ -461,26 +518,32 @@ KPK:[
 {name:"BISE Dera Ismail Khan",url:"https://www.bisedik.edu.pk/"},
 {name:"BISE Swat",url:"https://www.bisess.edu.pk/"}
 ],
+
 Balochistan:[
 {name:"BBISE Quetta",url:"https://bbiseqta.edu.pk/"},
 {name:"Balochistan Assessment & Examination Commission",url:"https://baec.com.pk/"}
 ],
+
 Federal:[
 {name:"Federal Board FBISE",url:"https://www.fbise.edu.pk/"},
 {name:"Federal Directorate of Education",url:"https://fde.gov.pk/"}
 ],
+
 AJK:[
 {name:"AJK BISE Mirpur",url:"https://ajkbise.net/"}
 ],
+
 GB:[
 {name:"Board of Elementary Examination Gilgit-Baltistan",url:"https://beegb.edu.pk/"},
 {name:"Karakoram International University Examinations",url:"https://examinations.kiu.edu.pk/"}
 ],
+
 Technical:[
 {name:"Punjab Board of Technical Education (PBTE)",url:"https://www.pbte.edu.pk/"},
 {name:"Sindh Board of Technical Education (SBTE)",url:"https://www.sbte.edu.pk/"},
 {name:"KPK Board of Technical Education (KPBTE)",url:"https://www.kpbte.edu.pk/"}
 ],
+
 Other:[
 {name:"Inter Boards Coordination Commission (IBCC)",url:"https://ibcc.edu.pk/"},
 {name:"Higher Education Commission (HEC)",url:"https://www.hec.gov.pk/"},
@@ -493,7 +556,9 @@ Other:[
 function updateBoards(){
 const province=document.getElementById("resultProvince").value;
 const boardSelect=document.getElementById("resultBoard");
+
 boardSelect.innerHTML='<option value="">Select Educational Board</option>';
+
 (boardData[province]||[]).forEach((board,index)=>{
 const option=document.createElement("option");
 option.value=String(index);
@@ -517,7 +582,11 @@ if(!year){message.textContent="Please select your examination year.";return;}
 if(!roll){message.textContent="Please enter your roll number.";return;}
 
 const board=(boardData[province]||[])[Number(boardIndex)];
-if(!board){message.textContent="Board not found. Please select again.";return;}
+
+if(!board){
+message.textContent="Board not found. Please select again.";
+return;
+}
 
 message.textContent="Opening "+board.name+" official website...";
 window.open(board.url,"_blank","noopener,noreferrer");
@@ -526,11 +595,17 @@ window.open(board.url,"_blank","noopener,noreferrer");
 function renderBoardDirectory(){
 const container=document.getElementById("allBoardLinks");
 let html="";
+
 Object.keys(boardData).forEach(region=>{
 boardData[region].forEach(board=>{
-html+=`<div class="result"><h3>${safe(board.name)}</h3><p>${safe(region)} — Official educational board website</p><a href="${safe(board.url)}" target="_blank" rel="noopener noreferrer">Visit Official Website →</a></div>`;
+html+=`<div class="result">
+<h3>${safe(board.name)}</h3>
+<p>${safe(region)} — Official educational board website</p>
+<a href="${safe(board.url)}" target="_blank" rel="noopener noreferrer">Visit Official Website →</a>
+</div>`;
 });
 });
+
 container.innerHTML=html;
 }
 
