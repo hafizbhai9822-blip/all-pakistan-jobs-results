@@ -4,8 +4,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Job Details | All Pakistan Jobs & Results</title>
-<meta name="description" content="Complete job details, eligibility and application information.">
+<meta name="description" content="Find complete government and private job details, eligibility criteria and application information in Pakistan.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://all-pakistan-jobs-results.vercel.app/job-details.html">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="All Pakistan Jobs & Results">
+<meta property="og:title" content="Job Details | All Pakistan Jobs & Results">
+<meta property="og:description" content="Complete job details and application information in Pakistan.">
+<meta property="og:url" content="https://all-pakistan-jobs-results.vercel.app/job-details.html">
+
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:Arial,sans-serif;background:#f5f7fb;color:#17243b}
@@ -28,9 +38,13 @@ h2{font-size:19px;margin-top:25px}
 .job-image{display:block;width:100%;max-height:520px;object-fit:contain;background:#f5f7fb;border-radius:9px;margin:20px 0}
 footer{text-align:center;background:#092b45;color:white;padding:25px;margin-top:50px}
 footer p{color:#c8d7e3;font-size:13px}
-@media(max-width:600px){.card{padding:20px}h1{font-size:23px}}
+@media(max-width:600px){
+.card{padding:20px}
+h1{font-size:23px}
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -39,6 +53,7 @@ footer p{color:#c8d7e3;font-size:13px}
 
 <main class="container">
 <a class="back" href="index.html#jobs">← Back to Jobs</a>
+
 <div class="card" id="jobDetails">
 <div class="status">Loading job details...</div>
 </div>
@@ -50,45 +65,176 @@ ALL PAKISTAN JOBS & RESULTS
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 const SUPABASE_URL="https://loufwlfhcinjrbwxyxnj.supabase.co";
 const SUPABASE_KEY="sb_publishable_t5GeO8dLPdYmTxmeAbpRFw_deDIF86A";
+
+const SITE_URL="https://all-pakistan-jobs-results.vercel.app";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 function safe(value){
-return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[char]);
+return String(value??"").replace(/[&<>"']/g,char=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#039;"
+})[char]);
 }
+
 function validWebUrl(value){
-const url=String(value||"").trim();
-return /^https?:\/\//i.test(url)?url:"";
+try{
+const url=new URL(String(value||"").trim());
+return url.protocol==="https:"||url.protocol==="http:"?url.href:"";
+}catch(e){
+return "";
 }
+}
+
 function isExpired(date){
 if(!date)return false;
+
 const today=new Date();
-const localToday=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+const localToday=new Date(
+today.getFullYear(),
+today.getMonth(),
+today.getDate()
+);
+
 const expiry=new Date(date+"T00:00:00");
+
 return !isNaN(expiry.getTime())&&expiry<localToday;
 }
 
+function setMeta(name,content,attribute="name"){
+let element=document.querySelector(`meta[${attribute}="${name}"]`);
+
+if(!element){
+element=document.createElement("meta");
+element.setAttribute(attribute,name);
+document.head.appendChild(element);
+}
+
+element.setAttribute("content",content);
+}
+
+function addJobSchema(job){
+
+const company=job.company||job.department;
+const city=job.city;
+const province=job.province;
+const lastDate=job.last_date;
+
+if(
+isExpired(lastDate)||
+!company||
+!city||
+city.toLowerCase()==="all pakistan"||
+!lastDate||
+!job.created_at||
+!job.description
+){
+return;
+}
+
+const schema={
+"@context":"https://schema.org/",
+"@type":"JobPosting",
+"title":job.title,
+"description":job.description,
+"datePosted":job.created_at,
+"validThrough":lastDate+"T23:59:59+05:00",
+"hiringOrganization":{
+"@type":"Organization",
+"name":company
+},
+"jobLocation":{
+"@type":"Place",
+"address":{
+"@type":"PostalAddress",
+"addressLocality":city,
+"addressRegion":province||undefined,
+"addressCountry":"PK"
+}
+}
+};
+
+const script=document.createElement("script");
+script.type="application/ld+json";
+script.textContent=JSON.stringify(schema).replace(/</g,"\\u003c");
+
+document.head.appendChild(script);
+}
+
 async function loadJob(){
+
 const box=document.getElementById("jobDetails");
 const id=new URLSearchParams(window.location.search).get("id");
 
-if(!id){box.innerHTML="<div class='status'>Job ID is missing.</div>";return;}
+if(!id||!/^\\d+$/.test(id)){
+box.innerHTML="<div class='status'>Invalid or missing Job ID.</div>";
+setMeta("robots","noindex, follow");
+return;
+}
 
-const {data:job,error}=await db.from("jobs").select("*").eq("id",id).eq("is_active",true).maybeSingle();
+try{
+
+const {data:job,error}=await db
+.from("jobs")
+.select("*")
+.eq("id",id)
+.eq("is_active",true)
+.maybeSingle();
 
 if(error){
 console.error(error);
 box.innerHTML="<div class='status'>Unable to load job details. Please try again.</div>";
 return;
 }
-if(!job){box.innerHTML="<div class='status'>Job not found or no longer available.</div>";return;}
+
+if(!job){
+box.innerHTML="<div class='status'>Job not found or no longer available.</div>";
+setMeta("robots","noindex, follow");
+return;
+}
 
 const expired=isExpired(job.last_date);
+
+const pageUrl=SITE_URL+"/job-details.html?id="+encodeURIComponent(id);
+
+const pageTitle=job.title+" | All Pakistan Jobs & Results";
+
+const pageDescription=(
+"Apply for "+job.title+
+". Check eligibility, qualification, location and last date. "+
+"Find complete job information at All Pakistan Jobs & Results."
+).slice(0,155);
+
+document.title=pageTitle;
+
+setMeta("description",pageDescription);
+setMeta("robots",expired?"noindex, follow":"index, follow");
+
+let canonical=document.querySelector('link[rel="canonical"]');
+
+if(!canonical){
+canonical=document.createElement("link");
+canonical.rel="canonical";
+document.head.appendChild(canonical);
+}
+
+canonical.href=pageUrl;
+
+setMeta("og:title",pageTitle,"property");
+setMeta("og:description",pageDescription,"property");
+setMeta("og:url",pageUrl,"property");
+
 const applicationUrl=validWebUrl(job.application_url);
 const imageUrl=validWebUrl(job.image_url);
 const advertisementUrl=validWebUrl(job.advertisement_url);
+
+addJobSchema(job);
 
 box.innerHTML=`
 <span class="tag ${expired?"expired":""}">
@@ -97,30 +243,68 @@ ${expired?"Application Expired":safe(job.job_type||"Job Opportunity")}
 
 <h1>${safe(job.title)}</h1>
 
-${imageUrl?`<img class="job-image" src="${safe(imageUrl)}" alt="${safe(job.title)} job advertisement">`:""}
+${imageUrl?`
+<img class="job-image"
+src="${safe(imageUrl)}"
+alt="${safe(job.title)} job advertisement"
+loading="lazy">
+`:""}
 
-<p><strong>Department / Company:</strong> ${safe(job.department||job.company||"Not specified")}</p>
-<p><strong>Job Type:</strong> ${safe(job.job_type||"Not specified")}</p>
-<p><strong>City:</strong> ${safe(job.city||"Not specified")}</p>
-<p><strong>Province:</strong> ${safe(job.province||"Not specified")}</p>
-<p><strong>Qualification:</strong> ${safe(job.qualification||"Not specified")}</p>
-<p><strong>Last Date:</strong> ${safe(job.last_date||"Not specified")}</p>
+<p><strong>Department / Company:</strong>
+${safe(job.department||job.company||"Not specified")}</p>
+
+<p><strong>Job Type:</strong>
+${safe(job.job_type||"Not specified")}</p>
+
+<p><strong>City:</strong>
+${safe(job.city||"Not specified")}</p>
+
+<p><strong>Province:</strong>
+${safe(job.province||"Not specified")}</p>
+
+<p><strong>Qualification:</strong>
+${safe(job.qualification||"Not specified")}</p>
+
+<p><strong>Last Date:</strong>
+${safe(job.last_date||"Not specified")}</p>
 
 <h2>Job Description</h2>
+
 <p>${safe(job.description||"No additional description provided.")}</p>
 
-${advertisementUrl?`<a class="btn ad-btn" href="${safe(advertisementUrl)}" target="_blank" rel="noopener noreferrer">View Advertisement ↗</a>`:""}
+${advertisementUrl?`
+<a class="btn ad-btn"
+href="${safe(advertisementUrl)}"
+target="_blank"
+rel="noopener noreferrer">
+View Advertisement ↗
+</a>
+`:""}
 
-${applicationUrl&&!expired
-?`<a class="btn" href="${safe(applicationUrl)}" target="_blank" rel="noopener noreferrer">Apply Now →</a>`
-:expired
-?"<p><strong>Applications for this job have expired.</strong></p>"
-:"<p>Application link is not available yet.</p>"
-}
+${applicationUrl&&!expired?`
+<a class="btn"
+href="${safe(applicationUrl)}"
+target="_blank"
+rel="noopener noreferrer">
+Apply Now →
+</a>
+`:expired?`
+<p><strong>Applications for this job have expired.</strong></p>
+`:`
+<p>Application link is not available yet.</p>
+`}
 `;
+
+}catch(error){
+
+console.error(error);
+box.innerHTML="<div class='status'>Something went wrong. Please try again later.</div>";
+
+}
 }
 
 loadJob();
 </script>
+
 </body>
 </html>
